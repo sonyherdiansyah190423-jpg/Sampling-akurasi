@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="theme-color" content="#1a73e8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sampling"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sampling · Akurasi Stok SWBL</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><style>
+:root{--bg:#fff;--fg:#202124;--mut:#5f6368;--bd:#e0e0e0;--pane:#f6f6f6;--sel:#e8f0fe;--blue:#1a73e8;--hit:#2e7d32;--miss:#c62828;--over:#e65100;--chip:#e8eaed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--fg:#e8eaed;--mut:#9aa0a6;--bd:#2f3236;--pane:#1b1b1b;--sel:#22344f;--blue:#8ab4f8;--hit:#81c995;--miss:#f28b82;--over:#fdba74;--chip:#2d2f33}}
+:root[data-theme="dark"]{--bg:#121212;--fg:#e8eaed;--mut:#9aa0a6;--bd:#2f3236;--pane:#1b1b1b;--sel:#22344f;--blue:#8ab4f8;--hit:#81c995;--miss:#f28b82;--over:#fdba74;--chip:#2d2f33}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:50}
+#top{display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:40}
+#top h1{font-size:20px;font-weight:400;margin:0 8px 0 0}#sq{flex:1;max-width:520px;margin:0 auto;border:0;background:var(--chip);border-radius:8px;padding:10px 12px}
+.ib{border:1px solid var(--bd);background:none;color:var(--fg);border-radius:6px;padding:6px 10px;font-size:16px}.av{width:32px;height:32px;border-radius:50%;background:#4a90d9;color:#fff;display:grid;place-items:center;font-weight:500;flex:none}
+#wrap{flex:1;display:flex;min-height:0}
+#rail{width:58px;border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:10px;flex:none}
+#rail button{width:42px;height:42px;border-radius:50%;border:0;background:none;color:var(--mut);font-size:20px}#rail button.on{background:var(--sel);color:var(--blue)}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.vh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd);font-size:18px}
+#body{flex:1;display:flex;min-height:0}
+#pane{width:300px;background:var(--bg);border-right:1px solid var(--bd);padding:10px 8px;overflow:auto;flex:none}
+.tn{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;cursor:pointer}.tn.on{background:var(--sel);color:var(--blue)}.tn.sub2{padding-left:60px;font-size:12px}.tn.sub{padding-left:34px;font-size:13px}.tn .ar{font-size:9px;width:10px}
+.cnt{background:var(--chip);border-radius:6px;padding:0 7px;font-size:12px;color:var(--mut)}
+#lst{flex:1;overflow:auto;min-width:0}
+.gh{position:sticky;top:0;background:var(--pane);padding:12px 16px;border-bottom:1px solid var(--bd);font-size:16px;z-index:2}.gh .cnt{margin-left:8px}
+.rw{display:grid;grid-template-columns:1fr auto;padding:12px 16px;border-bottom:1px solid var(--bd);cursor:pointer;gap:2px 8px}.rw:hover{background:var(--pane)}.rw b{font-weight:500}.rw .c{color:var(--mut);font-size:13px}.rw .d{grid-column:1/-1;font-size:13px}
+.st{font-size:11px;font-weight:700;margin-left:8px}.HIT{color:var(--hit)}.MISS{color:var(--miss)}.OVER{color:var(--over)}
+#det{position:fixed;top:calc(56px + env(safe-area-inset-top,0px));right:0;bottom:0;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--bd);box-shadow:-4px 0 14px rgba(0,0,0,.12);z-index:45;display:none;flex-direction:column}
+#det.on{display:flex}#det .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bd);font-size:18px}#det .dh span button{border:0;background:none;color:var(--mut);font-size:20px;padding:2px 8px}
+#det .db{flex:1;overflow:auto;padding:8px 16px 40px}.f{padding:9px 0}.f small{display:block;color:var(--mut);font-size:12px}.f div{font-size:16px}
+.stp{display:flex;align-items:center;border:1px solid var(--bd);border-radius:6px;padding:4px 8px;margin-top:4px}.stp input{flex:1;border:0;background:none;color:var(--fg);font-size:16px;padding:6px;min-width:0}.stp button{border:0;background:none;color:var(--fg);font-size:24px;width:36px}
+.eqb{margin:8px 0;border:1px solid var(--bd);background:none;color:var(--blue);border-radius:6px;padding:8px 12px;font-weight:500}
+.pad{padding:14px 16px;overflow:auto;flex:1}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.kp div{border:1px solid var(--bd);border-radius:10px;padding:12px}.kp b{display:block;font-size:26px;font-weight:500}.kp span{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500}
+.wr{overflow-x:auto;margin-bottom:12px}h3{font-weight:500;margin:18px 0 8px}.pb{display:inline-block;width:56px;height:7px;background:var(--chip);border-radius:9px;vertical-align:middle;margin-right:6px;overflow:hidden}.pb i{display:block;height:100%}
+.chips{display:none;flex-direction:column;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--bd)}.chips button,.ch{white-space:nowrap;border:1px solid var(--bd);background:none;color:var(--fg);border-radius:99px;padding:6px 12px}.chips button.on,.ch.on{background:var(--sel);color:var(--blue);border-color:var(--blue)}
+.btn{background:var(--blue);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;font-weight:500}.btn.g{background:var(--chip);color:var(--fg)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);margin:4px 0}.leg i{display:inline-block;width:26px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle}
+input.t,select.t,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px}
+.seg{display:flex}.seg button{border:1px solid var(--bd);background:none;color:var(--fg);padding:6px 14px;font-size:13px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button.on{background:var(--sel);color:var(--blue);border-color:var(--blue)}
+@media(max-width:760px){#pane{display:none}.chips{display:flex}#rail{width:46px}#rail button{width:36px;height:36px}#sq{display:none}#top h1{flex:1}}
+</style></head><body>
+<div id="top"></div><div id="wrap"><div id="rail"></div><div id="main"></div></div><div id="det"></div>
+<script>
+
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ZN=['TOPPER','FLOOR DISPLAY','DISPLAY','WAREHOUSE','NONE'],ZC={TOPPER:'#2563eb',DISPLAY:'#7c3aed',WAREHOUSE:'#0f766e','FLOOR DISPLAY':'#c2410c',NONE:'#6b7280'};
+let S={rows:[],meta:{id:'',store:'',date:''},tab:'hit',zone:'ALL',q:'',loc:null,sf:'ALL'},C={},R=[['^C\\d\\d','TOPPER'],['^FD','DISPLAY'],['^W\\d','WAREHOUSE'],['^D\\d\\d','FLOOR DISPLAY']];
+const ls={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+R=ls.g('swbl_r')||R;
+const zoneOf=l=>{for(const[r,z]of R){try{if(new RegExp(r).test(l))return z}catch(e){}}return'NONE'};
+function prep(){S.rows.forEach(r=>{r.zone=zoneOf(r.l);r.lr=r.l.slice(0,3);r.k=r.l+'|'+r.i})}
+const val=r=>{const v=C[r.k];return v===undefined||v===''||v===null?null:+v};
+const st=r=>{const v=val(r);return v===null?'BELUM':v===r.q?'HIT':v<r.q?'MISS':'OVER'};
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+function stats(rows){const o={n:rows.length,d:0,hit:0,miss:0,over:0,sys:0,abs:0};rows.forEach(r=>{const v=val(r);if(v===null)return;o.d++;o.sys+=r.q;o.abs+=Math.abs(v-r.q);const s=st(r);if(s==='HIT')o.hit++;else if(s==='MISS')o.miss++;else o.over++});o.acc=pct(o.hit,o.d);o.qacc=o.sys?Math.max(0,Math.round((1-o.abs/o.sys)*1000)/10):0;return o}
+const group=(rows,f)=>{const m=new Map();rows.forEach(r=>{const k=f(r);(m.get(k)||m.set(k,[]).get(k)).push(r)});return m};
+const col=a=>a>=98?'var(--ok)':a>=90?'var(--ov)':'var(--ms)';
+function exportXl(){if(!S.rows.length)return;const d=S.rows.map(r=>{const v=val(r),s=st(r);return{Zone:r.wz,Category:r.c,Location:r.l,Item_Code:r.i,Barcode:r.b,Item_Desc:r.d,UOM:r.u,'Qty On Hand':r.q,'Qty On Avaiable':r.a,'Qty Fisik':v??'','Selisih Fisik':v===null?'':v-r.q,'HIT/MISS WMS vs Fisik':s==='BELUM'?'':s,Lorong:r.lr,'Detail Lokasi':r.zone==='NONE'?'NONE':r.zone}});
+ const rk=(m,n)=>[...m].map(([k,r])=>{const s=stats(r);return{[n]:k,Total:s.n,Dihitung:s.d,HIT:s.hit,MISS:s.miss,OVER:s.over,'Akurasi Item %':s.acc,'Akurasi Qty %':s.qacc}});
+ const wb=XLSX.utils.book_new(),A=(n,x)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(x),n);
+ A('Detail',d);A('Rekap Zona',rk(group(S.rows,r=>r.zone),'Zona'));A('Rekap Lorong',rk(group(S.rows,r=>r.zone+' · '+r.lr),'Lorong'));A('Rekap Kategori',rk(group(S.rows,r=>r.c),'Kategori'));A('Zona x Kategori',rk(group(S.rows,r=>r.zone+' · '+r.c),'Zona · Kategori'));A('Selisih',d.filter(x=>x['HIT/MISS WMS vs Fisik']==='MISS'||x['HIT/MISS WMS vs Fisik']==='OVER'));
+ const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Akurasi_SWBL_'+S.meta.store.replace(/\W+/g,'_')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function parse(buf){const wb=XLSX.read(buf,{cellDates:true}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
+ const hi=a.findIndex(r=>r.includes('Storage Location Id'));if(hi<0)throw new Error('Kolom "Storage Location Id" tidak ditemukan');
+ const h=a[hi],ix=n=>h.indexOf(n),t=String(a[0][0]||''),m=t.match(/Location:\s*(\d+)\s*-\s*(.+)/),dm=t.match(/- (.+?)\n/);
+ const mp=new Map();for(const r of a.slice(hi+1)){const l=r[ix('Storage Location Id')];if(!l)continue;const i=String(r[ix('Item No')]).replace(/^0+/,''),k=l+'|'+i,q=+r[ix('Stock On Hand Qty')]||0,av=+r[ix('Available Qty')]||0;
+  if(mp.has(k)){const o=mp.get(k);o.q+=q;o.a+=av}else mp.set(k,{l,wz:r[ix('Zone Id')],c:r[ix('Item Category Description')],i,b:r[ix('Barcode No')],d:r[ix('Item Description')],u:r[ix('Base UOM')],q,a:av})}
+ S.rows=[...mp.values()];S.meta={id:m?m[1]:'toko',store:m?m[2].trim():'TOKO',date:dm?dm[1].replace(/^.*? - /,''):''}}
+
+function save(){ls.s('swbl_c_'+S.meta.id,C)}
+Object.assign(S,{loc:null,ex:{},view:'samp',mode:'zona',cat:null,hc:'ALL',zone:'ALL',lr:null,q:'',open:null,lim:400,hz:'ALL',exp:null});
+const NAV=[['dash','▥','Dashboard'],['samp','✔','Sampling'],['hasil','☰','Hasil Sampling'],['info','ⓘ','Setup']];
+const TT={dash:'Dashboard',samp:'Sampling',hasil:'Hasil Sampling',info:'Setup'};
+function shell(){$('#top').innerHTML=`<button class="ib" id="mn">☰</button><h1>Sampling <small style="font-size:11px;color:var(--mut)">v4 · ${esc((S.meta.store||'belum ada data').replace('MITRA10 ',''))}</small></h1><input id="sq" placeholder="Search Sampling" value="${esc(S.q)}"><button class="ib" id="sy" title="Sync">⟳</button><div class="av">${esc((S.meta.store||'S').replace('MITRA10 ','')[0])}</div>`;
+ $('#rail').innerHTML=NAV.map(n=>`<button data-v="${n[0]}" class="${S.view===n[0]?'on':''}" title="${n[2]}">${n[1]}</button>`).join('');}
+const filt=()=>{const q=S.q.trim().toLowerCase();return S.rows.filter(r=>(S.zone==='ALL'||r.zone===S.zone)&&(!S.cat||r.c===S.cat)&&(!S.loc||r.l===S.loc)&&(!q||r.l.toLowerCase().includes(q)||r.i.includes(q)||r.b.includes(q)||r.d.toLowerCase().includes(q)))};
+function pane(){const zc=group(S.rows,r=>r.zone);let h=`<div class="tn ${S.zone==='ALL'?'on':''}" data-t="all">All</div>`;
+ ZN.forEach(z=>{const rs=zc.get(z);if(!rs)return;const ez=S.ex[z];h+=`<div class="tn ${S.zone===z&&!S.cat?'on':''}" data-t="z" data-z="${z}"><span class="ar">${ez?'▼':'▶'}</span>${z}<span class="cnt">${rs.length}</span></div>`;
+  if(ez)[...group(rs,r=>r.c)].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([c,cr])=>{const k=z+'|'+c,ec=S.ex[k];h+=`<div class="tn sub ${S.zone===z&&S.cat===c&&!S.loc?'on':''}" data-t="c" data-z="${z}" data-c="${esc(c)}"><span class="ar">${ec?'▼':'▶'}</span>${esc(c)}<span class="cnt">${cr.length}</span></div>`;
+   if(ec)[...group(cr,r=>r.l)].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([l,lr])=>{h+=`<div class="tn sub2 ${S.loc===l&&S.zone===z&&S.cat===c?'on':''}" data-t="l" data-z="${z}" data-c="${esc(c)}" data-l="${esc(l)}">${esc(l)}<span class="cnt">${lr.length}</span></div>`})})});return h}
+function chips(){const zs=['ALL',...ZN].filter(z=>z==='ALL'||S.rows.some(r=>r.zone===z)),cs=[...new Set(S.rows.filter(r=>S.zone==='ALL'||r.zone===S.zone).map(r=>r.c))].sort();
+ return`<div style="display:flex;gap:6px">${zs.map(z=>`<button data-t="zz" data-z="${z}" class="${S.zone===z?'on':''}">${z==='ALL'?'All':z}</button>`).join('')}</div><div style="display:flex;gap:6px;margin-top:6px"><button data-t="cc" data-z="${S.zone}" data-c="" class="${!S.cat?'on':''}">Semua kategori</button>${cs.map(c=>`<button data-t="cc" data-z="${S.zone}" data-c="${esc(c)}" class="${S.cat===c?'on':''}">${esc(c)}</button>`).join('')}</div>`}
+function viewSamp(){$('#main').innerHTML=`<div class="vh"><span>Sampling</span><span style="font-size:13px;color:var(--mut)">${[S.zone!=='ALL'?S.zone:'',S.cat,S.loc].filter(Boolean).map(esc).join(' › ')}</span></div><div class="chips" id="chp">${chips()}</div><div id="body"><div id="pane">${pane()}</div><div id="lst"></div></div>`;lst()}
+function lst(){const F=filt(),sh=F.slice(0,S.lim);S.F=F;let h='',cur=null,g=group(F,r=>r.l);
+ sh.forEach(r=>{if(r.l!==cur){cur=r.l;h+=`<div class="gh">${esc(r.l)}<span class="cnt">${g.get(r.l).length}</span></div>`}const s=st(r);
+  h+=`<div class="rw" data-k="${esc(r.k)}"><b>${esc(r.l)}<span class="st ${s}">${s==='BELUM'?'':s}</span></b><span class="c">${esc(r.i)}</span><span class="d">${esc(r.d)} <span class="c">· ${r.zone}</span></span></div>`});
+ if(F.length>S.lim)h+=`<div style="padding:16px;text-align:center"><button class="btn g" id="mo">Tampilkan lebih (${F.length-S.lim})</button></div>`;
+ $('#lst').innerHTML=h||'<p style="padding:20px;color:var(--mut)">Tidak ada data.</p>'}
+function detail(){const D=$('#det');if(!S.open){D.classList.remove('on');return}const r=S.rows.find(x=>x.k===S.open);if(!r){D.classList.remove('on');return}
+ const v=val(r),s=st(r),f=(a,b)=>`<div class="f"><small>${a}</small><div>${esc(b)}</div></div>`;
+ D.innerHTML=`<div class="dh"><b style="font-weight:400">${esc(r.c)}</b><span><button id="pv">‹</button><button id="nx">›</button><button id="cl">✕</button></span></div><div class="db">${f('Zone',r.wz)}${f('Location',r.l)}${f('Item_Code',r.i)}${f('Barcode',r.b)}${f('Item_Desc',r.d)}${f('UOM',r.u)}${f('Qty On Hand',r.q)}${f('Qty On Avaiable',r.a)}<div class="f"><small>Qty Fisik</small><div class="stp"><input id="qf" type="number" inputmode="numeric" min="0" value="${v??''}" placeholder="0"><button id="mi">−</button><button id="pl">+</button></div><button class="eqb" id="eq">Sesuai sistem (${r.q})</button></div>${f('Selisih Fisik',v===null?'':v-r.q)}<div class="f"><small>HIT/MISS WMS vs Fisik</small><div class="${s}" style="font-weight:700">${s==='BELUM'?'':s}</div></div>${f('Lorong',r.lr)}${f('Detail Lokasi',r.zone)}</div>`;D.classList.add('on')}
+function setQ(r,x){if(x===null)delete C[r.k];else C[r.k]=Math.max(0,x);save();detail();lstRow(r)}
+function lstRow(r){const el=[...document.querySelectorAll('.rw')].find(e=>e.dataset.k===r.k);if(!el)return;const s=st(r);el.querySelector('.st').className='st '+s;el.querySelector('.st').textContent=s==='BELUM'?'':s}
+function donut(rows){const t=stats(rows),b=t.n-t.d,seg=[['[blank]',b,'#1f77b4'],['HIT',t.hit,'#aec7e8'],['MISS',t.miss,'#d62728'],['OVER',t.over,'#ff7f0e']].filter(x=>x[1]>0),R=80,Cc=2*Math.PI*R;let o=0;
+ const arcs=seg.map(x=>{const l=x[1]/t.n*Cc,e=`<circle r="${R}" cx="110" cy="110" fill="none" stroke="${x[2]}" stroke-width="42" stroke-dasharray="${l} ${Cc-l}" stroke-dashoffset="${-o}" transform="rotate(-90 110 110)"/>`;o+=l;return e}).join('');
+ return`<div class="leg">${seg.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} ${x[1]}</span>`).join('')}</div><div style="text-align:center"><svg viewBox="0 0 220 220" width="300" style="max-width:80%">${arcs}<text x="110" y="106" text-anchor="middle" fill="currentColor" font-size="26">${t.acc}%</text><text x="110" y="126" text-anchor="middle" fill="currentColor" font-size="11" opacity=".6">akurasi (${t.d}/${t.n})</text></svg></div>`}
+function tbl(title,m,k){const rows=[...m].map(([a,r])=>({a,s:stats(r)})).sort((x,y)=>(x.s.d?x.s.acc:101)-(y.s.d?y.s.acc:101));
+ return`<h3>${title}</h3><div class="wr"><table><tr><th>${k}</th><th>Hitung</th><th>HIT</th><th>MISS</th><th>OVER</th><th>Akurasi</th></tr>${rows.map(x=>`<tr><td>${esc(x.a)}</td><td>${x.s.d}/${x.s.n}</td><td>${x.s.hit}</td><td>${x.s.miss}</td><td>${x.s.over}</td><td>${x.s.d?`<span class="pb"><i style="width:${x.s.acc}%;background:${col(x.s.acc)}"></i></span>${x.s.acc}%`:'-'}</td></tr>`).join('')}</table></div>`}
+function viewDash(){const t=stats(S.rows);$('#main').innerHTML=`<div class="vh"><span>Dashboard</span><button class="btn" id="xl">Export Excel</button></div><div class="pad"><div class="kp"><div><span>Akurasi Item (HIT / dihitung)</span><b style="color:var(--blue)">${t.acc}%</b></div><div><span>Akurasi Qty</span><b>${t.qacc}%</b></div><div><span>Progres hitung</span><b>${pct(t.d,t.n)}%</b><span>${t.d} dari ${t.n}</span></div><div><span>MISS / OVER</span><b><span style="color:var(--miss);font-size:26px">${t.miss}</span> / <span style="color:var(--over);font-size:26px">${t.over}</span></b></div></div>${tbl('Per Kategori',group(S.rows,r=>r.c),'Kategori')}</div>`}
+function viewHasil(){const cats=[...new Set(S.rows.map(r=>r.c))].sort(),rows=S.rows.filter(r=>S.hc==='ALL'||r.c===S.hc),sel=rows.filter(r=>['MISS','OVER'].includes(st(r))).sort((a,b)=>Math.abs(val(b)-b.q)-Math.abs(val(a)-a.q));
+ $('#main').innerHTML=`<div class="vh"><span>Hasil Akurasi per Kategori</span></div><div class="pad"><select class="t" id="hc" style="margin-bottom:10px;max-width:100%"><option value="ALL">Semua kategori</option>${cats.map(c=>`<option ${S.hc===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div style="color:var(--mut)">HIT/MISS WMS vs Fisik ${S.hc==='ALL'?'':'· '+esc(S.hc)}</div>${donut(rows)}${tbl('Akurasi per Kategori',group(S.rows,r=>r.c),'Kategori')}<h3>Selisih (${sel.length})</h3><div class="wr">${sel.slice(0,300).map(r=>{const s=st(r);return`<div class="rw" data-k="${esc(r.k)}"><b>${esc(r.l)}<span class="st ${s}">${s} ${val(r)-r.q>0?'+':''}${val(r)-r.q}</span></b><span class="c">${esc(r.i)}</span><span class="d">${esc(r.d)} · Sistem ${r.q} · Fisik ${val(r)}</span></div>`}).join('')||'<p style="color:var(--mut)">Belum ada selisih.</p>'}</div></div>`}
+function viewInfo(){const x=idx(),ids=Object.keys(x),has=S.rows.length>0;
+ $('#main').innerHTML=`<div class="vh"><span>Setup</span></div><div class="pad">${has?'':'<div class="kp"><div style="grid-column:1/-1"><b style="font-size:18px">Mulai di sini</b><span>Upload file SWBL toko kamu (ReportStockWarehouseByLocation .xlsx). Data tersimpan di HP ini, tidak dikirim ke mana pun.</span></div></div>'}<h3 style="margin-top:0">${has?'Upload / ganti data SWBL':'Upload SWBL'}</h3><p style="color:var(--mut)">Hitungan tersimpan per toko. Upload SWBL baru untuk toko yang sama tidak menghapus hitungan selama lokasi + item sama.</p><input type="file" id="fu" accept=".xlsx,.xls">
+ ${ids.length?`<h3>Toko tersimpan di HP ini</h3>${ids.map(i=>`<div class="rw" style="cursor:default"><b>${esc(x[i].store)} ${S.meta.id===i?'<span class="st HIT">AKTIF</span>':''}</b><span class="c">${x[i].n} baris</span><span class="d">${esc(x[i].date)}</span><span><button class="btn g" data-ps="${esc(i)}">Pilih</button> <button class="btn g" data-pd="${esc(i)}">Hapus</button></span></div>`).join('')}`:''}
+ ${has?`<h3>Aturan zona (dari kode lokasi)</h3><p style="color:var(--mut)">Regex diperiksa dari atas; yang tidak cocok masuk NONE.</p>${R.map((x,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><input class="t" data-r="${i}" data-f="0" value="${esc(x[0])}" style="flex:1"><select class="t" data-r="${i}" data-f="1">${ZN.slice(0,4).map(z=>`<option ${x[1]===z?'selected':''}>${z}</option>`).join('')}</select></div>`).join('')}<button class="btn" id="ar">Terapkan</button><h3>Mulai opname baru</h3><button class="btn g" id="rs">Reset hitungan toko ini</button>`:''}</div>`}
+function render(){if(!S.rows.length)S.view='info';shell();$('#main').innerHTML='';({samp:viewSamp,dash:viewDash,hasil:viewHasil,info:viewInfo})[S.view]();detail()}
+function nav(d){const F=S.F||[],i=F.findIndex(r=>r.k===S.open),n=F[i+d];if(n){S.open=n.k;detail()}}
+document.addEventListener('click',e=>{const t=e.target,ds=t.closest('[data-v]');
+ if(ds){S.view=ds.dataset.v;S.open=null;render();return}
+ const ps=t.closest('[data-ps]');if(ps){pickStore(ps.dataset.ps);return}
+ const pd=t.closest('[data-pd]');if(pd){delStore(pd.dataset.pd);return}
+ const tt=t.closest('[data-t]');if(tt){const d=tt.dataset,x=S.ex;
+ if(d.t==='all'){S.zone='ALL';S.cat=null;S.loc=null;S.ex={}}
+ else if(d.t==='z'){x[d.z]=!x[d.z];S.zone=d.z;S.cat=null;S.loc=null}
+ else if(d.t==='c'){const k=d.z+'|'+d.c;x[k]=!x[k];S.zone=d.z;S.cat=d.c;S.loc=null}
+ else if(d.t==='l'){S.zone=d.z;S.cat=d.c;S.loc=d.l}
+ else if(d.t==='zz'){S.zone=d.z;S.cat=null;S.loc=null}
+ else if(d.t==='cc'){S.zone=d.z;S.cat=d.c||null;S.loc=null}
+ S.lim=400;viewSamp();return}
+ const z=t.closest('[data-z]');if(z){S.cat=null;S.zone=z.dataset.z;S.lr=z.dataset.lr||null;if(z.dataset.x)S.exp=S.exp===z.dataset.z&&!S.lr?null:z.dataset.z;if(z.dataset.z==='ALL')S.exp=null;S.lim=400;viewSamp();return}
+ const hz=t.closest('[data-hz]');if(hz){S.hz=hz.dataset.hz;viewHasil();return}
+ const rw=t.closest('.rw');if(rw){S.open=rw.dataset.k;detail();return}
+ const id=t.id,r=S.open&&S.rows.find(x=>x.k===S.open);
+ if(id==='cl'){S.open=null;detail()}else if(id==='pv')nav(-1);else if(id==='nx')nav(1);
+ else if(id==='pl')setQ(r,(val(r)??0)+1);else if(id==='mi')setQ(r,(val(r)??0)-1);else if(id==='eq')setQ(r,r.q);
+ else if(id==='mo'){S.lim+=400;lst()}else if(id==='sy'){render()}else if(id==='mn'){S.zone='ALL';S.cat=null;S.loc=null;S.ex={};S.view='samp';render()}
+ else if(id==='xl')exportXl();
+ else if(id==='ar'){R=[...document.querySelectorAll('[data-r][data-f="0"]')].map(i=>[i.value,document.querySelector('select[data-r="'+i.dataset.r+'"]').value]);ls.s('swbl_r',R);prep();alert('Aturan zona diterapkan.')}
+ else if(id==='rs'&&confirm('Hapus semua hitungan?')){C={};save();render()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='hc'){S.hc=t.value;viewHasil();return}
+ if(t.id==='qf'){const r=S.rows.find(x=>x.k===S.open);setQ(r,t.value===''?null:+t.value)}
+ if(t.id==='fu'&&t.files[0])importFile(t.files[0])});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){S.q=e.target.value;if(S.view!=='samp'){S.view='samp';render();$('#sq').focus()}else{S.lim=400;lst()}}});
+
+const DBP=()=>new Promise((res,rej)=>{try{const q=indexedDB.open('swbl',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});
+const idb={async get(k){const d=await DBP();return new Promise((r,j)=>{const q=d.transaction('d').objectStore('d').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})},async set(k,v){const d=await DBP();return new Promise((r,j)=>{const t=d.transaction('d','readwrite');t.objectStore('d').put(v,k);t.oncomplete=()=>r();t.onerror=()=>j(t.error)})},async del(k){const d=await DBP();return new Promise((r,j)=>{const t=d.transaction('d','readwrite');t.objectStore('d').delete(k);t.oncomplete=()=>r();t.onerror=()=>j(t.error)})}};
+const idx=()=>ls.g('swbl_idx')||{};
+async function useStore(id){const d=await idb.get('s_'+id);if(!d)return false;S.rows=d.rows;S.meta=d.meta;C=ls.g('swbl_c_'+id)||{};prep();ls.s('swbl_last',id);return true}
+async function importFile(f){try{parse(await f.arrayBuffer());const m=S.meta,rows=S.rows;try{await idb.set('s_'+m.id,{meta:m,rows});const x=idx();x[m.id]={store:m.store,date:m.date,n:rows.length};ls.s('swbl_idx',x)}catch(e){alert('Data toko tidak bisa disimpan di browser ini, hanya berlaku selama halaman terbuka.')}
+ C=ls.g('swbl_c_'+m.id)||{};ls.s('swbl_last',m.id);prep();S.view='samp';S.zone='ALL';S.cat=null;S.loc=null;S.ex={};S.lim=400;render()}catch(x){alert(x.message)}}
+async function pickStore(id){if(await useStore(id)){S.view='samp';S.zone='ALL';S.cat=null;S.loc=null;S.ex={};render()}}
+async function delStore(id){if(!confirm('Hapus data toko ini beserta hitungannya dari HP ini?'))return;try{await idb.del('s_'+id)}catch(e){}const x=idx();delete x[id];ls.s('swbl_idx',x);try{localStorage.removeItem('swbl_c_'+id)}catch(e){}
+ if(S.meta.id===id){S.rows=[];S.meta={id:'',store:'',date:''};C={};ls.s('swbl_last',null)}render()}
+(async()=>{try{const id=ls.g('swbl_last');if(id)await useStore(id)}catch(e){}render()})();
+</script></body></html>
